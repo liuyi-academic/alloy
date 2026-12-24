@@ -116,7 +116,24 @@ func toTLSSetting(cfg configtls.Config) otelcol.TLSSetting {
 		IncludeSystemCACertsPool:    cfg.IncludeSystemCACertsPool,
 		IncludeInsecureCipherSuites: cfg.IncludeInsecureCipherSuites,
 		//TODO(ptodev): Do we need to copy this slice?
-		CipherSuites: cfg.CipherSuites,
+		CipherSuites:     cfg.CipherSuites,
+		CurvePreferences: cfg.CurvePreferences,
+		TPMConfig:        toTPMConfig(cfg.TPMConfig),
+	}
+}
+
+// toTPMConfig returns nil when TPM isn't configured, so that the converted
+// configuration doesn't contain an empty tpm block.
+func toTPMConfig(cfg configtls.TPMConfig) *otelcol.TPMConfig {
+	if cfg == (configtls.TPMConfig{}) {
+		return nil
+	}
+
+	return &otelcol.TPMConfig{
+		Enabled:   cfg.Enabled,
+		Path:      cfg.Path,
+		OwnerAuth: alloytypes.Secret(cfg.OwnerAuth),
+		Auth:      alloytypes.Secret(cfg.Auth),
 	}
 }
 
